@@ -31,6 +31,7 @@ references/persona.md
 references/tax-office-interface.md
 references/accounting-software-interface.md
 references/workflow.md
+references/books-and-statements.md
 references/profiles/example-office.json
 references/profiles/tax-accountants.json
 references/profiles/client-personas.json
@@ -49,6 +50,9 @@ schemas/tax-office-event.schema.json
 schemas/standard-journal-entry.schema.json
 schemas/account-mapping.schema.json
 schemas/accounting-import.schema.json
+schemas/journal-book-entry.schema.json
+schemas/general-ledger.schema.json
+schemas/financial-statements.schema.json
 src/__init__.py
 src/cpta_model.py
 src/monthly_check.py
@@ -56,6 +60,7 @@ src/state_update.py
 src/tax_office_interface.py
 src/accounting_software_interface.py
 src/workflow.py
+src/books.py
 scripts/check.py
 scripts/monthly_check.py
 tests/__init__.py
@@ -66,6 +71,7 @@ tests/test_personas.py
 tests/test_tax_office_interface.py
 tests/test_accounting_software_interface.py
 tests/test_workflow.py
+tests/test_books.py
 ```
 
 ## 実行方法
@@ -86,6 +92,7 @@ python3 scripts/monthly_check.py references/profiles/monthly-check-example.json
 - 税務署インターフェース（期限・提出・通知・調査イベント）の状態遷移
 - 会計ソフトインターフェース（標準仕訳・科目マッピング・取り込み冪等性・貸借一致）
 - エンドツーエンド接続（取り込み→月次チェック→承認ゲート→提出ゲート→証跡）
+- 帳簿と財務諸表（仕訳帳→総勘定元帳→補助簿／貸借対照表・損益計算書・キャッシュフロー計算書）
 
 ## コード化していない範囲
 

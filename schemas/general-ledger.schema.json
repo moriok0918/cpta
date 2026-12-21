@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "general-ledger",
+  "type": "object",
+  "required": [
+    "account",
+    "openingYen",
+    "debitYen",
+    "creditYen",
+    "closingYen"
+  ],
+  "properties": {
+    "account": {
+      "type": "string"
+    },
+    "openingYen": {
+      "type": "integer"
+    },
+    "debitYen": {
+      "type": "integer"
+    },
+    "creditYen": {
+      "type": "integer"
+    },
+    "closingYen": {
+      "type": "integer"
+    }
+  }
+}

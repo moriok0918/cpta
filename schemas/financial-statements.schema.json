@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "financial-statements",
+  "type": "object",
+  "required": [
+    "balanceSheet",
+    "incomeStatement",
+    "cashFlowStatement"
+  ],
+  "properties": {
+    "balanceSheet": {
+      "type": "object"
+    },
+    "incomeStatement": {
+      "type": "object"
+    },
+    "cashFlowStatement": {
+      "type": "object"
+    }
+  }
+}

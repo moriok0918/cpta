@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "journal-book-entry",
+  "type": "object",
+  "required": [
+    "date",
+    "debitAccount",
+    "creditAccount",
+    "amountYen",
+    "counterparty"
+  ],
+  "properties": {
+    "date": {
+      "type": "string"
+    },
+    "debitAccount": {
+      "type": "string"
+    },
+    "creditAccount": {
+      "type": "string"
+    },
+    "amountYen": {
+      "type": "integer"
+    },
+    "counterparty": {
+      "type": "string"
+    }
+  }
+}
