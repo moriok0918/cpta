@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "accounting-import",
+  "type": "object",
+  "required": [
+    "importId",
+    "clientId",
+    "period",
+    "importedAt",
+    "entryCount"
+  ],
+  "properties": {
+    "importId": {
+      "type": "string"
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    },
+    "importedAt": {
+      "type": "string"
+    },
+    "entryCount": {
+      "type": "integer"
+    },
+    "debitYen": {
+      "type": "integer"
+    },
+    "creditYen": {
+      "type": "integer"
+    }
+  }
+}

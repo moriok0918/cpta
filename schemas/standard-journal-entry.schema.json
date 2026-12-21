@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "standard-journal-entry",
+  "type": "object",
+  "required": [
+    "journalEntryId",
+    "clientId",
+    "period",
+    "standardAccount",
+    "debitYen",
+    "creditYen"
+  ],
+  "properties": {
+    "journalEntryId": {
+      "type": "string"
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    },
+    "standardAccount": {
+      "type": "string"
+    },
+    "debitYen": {
+      "type": "integer"
+    },
+    "creditYen": {
+      "type": "integer"
+    },
+    "entryCount": {
+      "type": "integer"
+    }
+  }
+}

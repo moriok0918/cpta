@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "account-mapping",
+  "type": "object",
+  "required": [
+    "sourceAccount",
+    "standardAccount"
+  ],
+  "properties": {
+    "sourceAccount": {
+      "type": "string"
+    },
+    "standardAccount": {
+      "type": "string"
+    },
+    "debitYen": {
+      "type": "integer"
+    },
+    "creditYen": {
+      "type": "integer"
+    },
+    "entryCount": {
+      "type": "integer"
+    }
+  }
+}
