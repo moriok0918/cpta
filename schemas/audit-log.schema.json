@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "audit-log",
+  "type": "object",
+  "required": [
+    "logId",
+    "actorId",
+    "action",
+    "targetId"
+  ],
+  "properties": {
+    "logId": {
+      "type": "string"
+    },
+    "actorId": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "targetId": {
+      "type": "string"
+    }
+  }
+}

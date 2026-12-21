@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "document",
+  "type": "object",
+  "required": [
+    "documentId",
+    "clientId",
+    "kind",
+    "informationClass",
+    "status"
+  ],
+  "properties": {
+    "documentId": {
+      "type": "string"
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "informationClass": {
+      "enum": [
+        "MY_NUMBER",
+        "CONFIDENTIAL",
+        "PUBLIC_OR_ANONYMIZED"
+      ]
+    },
+    "status": {
+      "type": "string"
+    }
+  }
+}

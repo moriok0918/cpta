@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "approval",
+  "type": "object",
+  "required": [
+    "approvalId",
+    "targetId",
+    "approverId",
+    "approverRole",
+    "decision"
+  ],
+  "properties": {
+    "approvalId": {
+      "type": "string"
+    },
+    "targetId": {
+      "type": "string"
+    },
+    "approverId": {
+      "type": "string"
+    },
+    "approverRole": {
+      "enum": [
+        "TAX_ACCOUNTANT",
+        "STAFF",
+        "AI_ASSISTANT"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "APPROVED",
+        "REJECTED"
+      ]
+    }
+  }
+}

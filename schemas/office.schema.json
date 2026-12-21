@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "office",
+  "type": "object",
+  "required": [
+    "officeId",
+    "displayName",
+    "members"
+  ],
+  "properties": {
+    "officeId": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "members": {
+      "type": "array"
+    }
+  }
+}

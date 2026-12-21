@@ -1,0 +1,73 @@
+# CPTA
+
+Certified Public Tax Accountant（税理士）事務所のデジタルツイン形式モデル集。
+架空の税理士事務所・架空顧問先・架空証憑のみを扱い、実在の顧問先情報には使わない。
+
+文書が仕様と理由付けの正本であり、`src/cpta_model.py` は決定済み範囲の
+実行可能中核である。未決事項はコードで勝手に決定せず、各referenceの
+未決事項に残す。
+
+## 目的
+
+税理士事務所の業務を、顧問先・証憑・仕訳・月次チェック・承認・証跡の
+状態遷移として形式化する。AIは下書きと点検を担い、税理士が判断と
+最終確認を担い、承認と証跡が残る形を基本とする。
+
+## 現存ファイル
+
+```text
+README.md
+.agents/skills/cpta-consistency-check/SKILL.md
+references/domain.md
+references/office.md
+references/client.md
+references/bookkeeping.md
+references/monthly-check.md
+references/tax-return-check.md
+references/client-communication.md
+references/ai-cloud-guideline.md
+references/state-update.md
+references/profiles/example-office.json
+references/profiles/example-clients.json
+references/profiles/monthly-check-example.json
+schemas/office.schema.json
+schemas/client.schema.json
+schemas/document.schema.json
+schemas/journal-entry.schema.json
+schemas/monthly-check.schema.json
+schemas/approval.schema.json
+schemas/audit-log.schema.json
+src/__init__.py
+src/cpta_model.py
+src/monthly_check.py
+src/state_update.py
+scripts/check.py
+scripts/monthly_check.py
+tests/__init__.py
+tests/test_model.py
+tests/test_monthly_check.py
+tests/test_static.py
+```
+
+## 実行方法
+
+```bash
+python3 scripts/check.py
+python3 scripts/monthly_check.py references/profiles/monthly-check-example.json
+```
+
+## コード化した範囲
+
+- 架空事務所・顧問先・証憑・仕訳候補・月次チェック・承認・証跡の型と検証
+- 情報分類（マイナンバー／機密／公開・匿名化）とAI利用可否判定
+- 月次チェック異常検知（前月比・残高異常・二重計上候補・未処理証憑）
+- 税理士承認ゲートを通らない外部送信の禁止
+- 顧問先状態・期限・リスクの標準状態更新
+
+## コード化していない範囲
+
+- 税務判断そのもの（条文解釈・申告可否・税額確定）
+- 実在の会計ソフト・税務ソフトとの接続
+- 実在顧問先データの取り込み
+- 料金・顧問契約・請求の商流
+- 税務調査対応の実務判断

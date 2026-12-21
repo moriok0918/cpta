@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "monthly-check",
+  "type": "object",
+  "required": [
+    "clientId",
+    "period",
+    "balances",
+    "journalEntries",
+    "pendingDocuments"
+  ],
+  "properties": {
+    "clientId": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    },
+    "balances": {
+      "type": "array"
+    },
+    "journalEntries": {
+      "type": "array"
+    },
+    "pendingDocuments": {
+      "type": "array"
+    }
+  }
+}

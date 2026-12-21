@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "client",
+  "type": "object",
+  "required": [
+    "clientId",
+    "displayName",
+    "industry",
+    "fiscalYearEndMonth",
+    "monthlyClosingDay"
+  ],
+  "properties": {
+    "clientId": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "fiscalYearEndMonth": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "monthlyClosingDay": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 31
+    },
+    "riskLevel": {
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+      ]
+    }
+  }
+}
