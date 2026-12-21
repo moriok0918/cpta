@@ -27,7 +27,10 @@ references/tax-return-check.md
 references/client-communication.md
 references/ai-cloud-guideline.md
 references/state-update.md
+references/persona.md
 references/profiles/example-office.json
+references/profiles/tax-accountants.json
+references/profiles/client-personas.json
 references/profiles/example-clients.json
 references/profiles/monthly-check-example.json
 schemas/office.schema.json
@@ -37,6 +40,8 @@ schemas/journal-entry.schema.json
 schemas/monthly-check.schema.json
 schemas/approval.schema.json
 schemas/audit-log.schema.json
+schemas/tax-accountant-persona.schema.json
+schemas/client-persona.schema.json
 src/__init__.py
 src/cpta_model.py
 src/monthly_check.py
@@ -47,6 +52,7 @@ tests/__init__.py
 tests/test_model.py
 tests/test_monthly_check.py
 tests/test_static.py
+tests/test_personas.py
 ```
 
 ## 実行方法
@@ -63,6 +69,7 @@ python3 scripts/monthly_check.py references/profiles/monthly-check-example.json
 - 月次チェック異常検知（前月比・残高異常・二重計上候補・未処理証憑）
 - 税理士承認ゲートを通らない外部送信の禁止
 - 顧問先状態・期限・リスクの標準状態更新
+- 架空税理士・架空顧客ペルソナと担当関係の検証
 
 ## コード化していない範囲
 
