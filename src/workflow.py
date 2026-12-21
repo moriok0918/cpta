@@ -4,14 +4,22 @@ from __future__ import annotations
 
 from datetime import date
 
-from src.accounting_software_interface import import_journal_entries
-from src.annual_calendar import busyness, corporate_tax_deadline
-from src.books import financial_statements, general_ledger
-from src.cpta_model import Approval, Role, can_send_externally
+from src.accounting_software_interface import apply_account_mappings, import_journal_entries
+from src.annual_calendar import (
+    busyness,
+    corporate_interim_deadline,
+    corporate_tax_deadline,
+    individual_tax_deadline,
+    statutory_report_deadline,
+    withholding_special_deadlines,
+)
+from src.books import financial_statements, general_ledger, subsidiary_book
+from src.client_ops import document_request_draft, tax_return_check
+from src.cpta_model import Approval, InformationClass, Role, ai_use_allowed, can_send_externally
 from src.monthly_check import monthly_check_findings
 from src.state_update import risk_level
 from src.tax_office_interface import can_transition
-from src.tax_reform_interface import applicable_reforms
+from src.tax_reform_interface import applicable_reforms, office_readiness, source_is_decision_grade
 
 
 def standard_entries_to_monthly_check(
@@ -54,11 +62,26 @@ def run_monthly_workflow(
     ai_confidence: float = 0.9,
     opening_balances: dict[str, int] | None = None,
     tax_reforms: list[dict] | None = None,
+    account_mappings: list[dict] | None = None,
+    enterprise_environment: bool = True,
+    audit_state: str | None = None,
+    audit_next_state: str | None = None,
 ) -> dict:
     """Run import -> monthly check -> approval gate -> filing gate -> audit log."""
     balances = balances or []
     pending_documents = pending_documents or []
-    accepted, import_errors = import_journal_entries(set(), standard_entries)
+    mapped_entries, mapping_errors = apply_account_mappings(standard_entries, account_mappings or [])
+    accepted, import_errors = import_journal_entries(set(), mapped_entries)
+    import_errors = mapping_errors + import_errors
+    blocked_documents = []
+    allowed_documents = []
+    for document in pending_documents:
+        info_class = InformationClass(document.get("informationClass", "CONFIDENTIAL"))
+        if ai_use_allowed(info_class, enterprise_environment=enterprise_environment):
+            allowed_documents.append(document)
+        else:
+            blocked_documents.append({"documentId": document["documentId"], "informationClass": info_class.value, "error": "AI_USE_NOT_ALLOWED"})
+    pending_documents = allowed_documents
     journal = []
     book_errors = []
     for entry in accepted:
@@ -98,6 +121,16 @@ def run_monthly_workflow(
     )
     approval_threshold = tax_accountant["approvalConfidenceThreshold"]
     requires_review = ai_confidence < approval_threshold
+    period_year_tmp, period_month_tmp = map(int, period.split("-"))
+    reform_target_date = current_date or date(period_year_tmp, period_month_tmp, 1)
+    reform_result = applicable_reforms(tax_reforms or [], client=client, target_date=reform_target_date)
+    reform_by_id = {row["reformId"]: row for row in (tax_reforms or [])}
+    reform_blockers = [
+        reform_id for reform_id in reform_result["applicableReformIds"]
+        if office_readiness(reform_by_id[reform_id]) != "READY" or not source_is_decision_grade(reform_by_id[reform_id])
+    ]
+    if reform_blockers or blocked_documents:
+        requires_review = True
     send_allowed = can_send_externally(approval) and not requires_review
     period_year, period_month = map(int, period.split("-"))
     current_date = current_date or date(period_year, period_month, 1)
@@ -127,10 +160,40 @@ def run_monthly_workflow(
         "deadline": deadline.isoformat(),
         "daysToDeadline": days_to_deadline,
         "busyness": busyness(current_date.month),
-        "taxReforms": applicable_reforms(tax_reforms or [], client=client, target_date=current_date),
+        "taxReforms": reform_result,
+        "taxReformBlockers": reform_blockers,
+        "blockedDocuments": blocked_documents,
+        "subsidiaryBooks": {
+            "売掛金": subsidiary_book(journal, "売掛金"),
+            "買掛金": subsidiary_book(journal, "買掛金"),
+        },
+        "deadlines": {
+            "corporateTax": deadline.isoformat(),
+            "corporateInterim": corporate_interim_deadline(period_year, (client["fiscalYearEndMonth"] % 12) + 1).isoformat(),
+            "individualTax": individual_tax_deadline(period_year).isoformat(),
+            "statutoryReport": statutory_report_deadline(period_year).isoformat(),
+            "withholdingSpecial": [day.isoformat() for day in withholding_special_deadlines(period_year)],
+        },
+        "auditTransitionAllowed": (
+            can_transition("AUDIT", audit_state, audit_next_state)
+            if audit_state and audit_next_state else None
+        ),
+        "personaRiskFactors": {
+            "documentDelayTendency": client.get("documentDelayTendency"),
+            "responseSpeed": client.get("responseSpeed"),
+            "openIssues": client.get("openIssues", []),
+            "journalQuirks": client.get("journalQuirks", []),
+        },
+        "documentRequestDraft": document_request_draft(client, findings, pending_documents),
+        "taxReturnCheckFindings": tax_return_check(
+            statements=statements,
+            book_errors=book_errors,
+            import_errors=import_errors,
+            reform_blockers=reform_blockers,
+        ),
         "filingState": filing_state,
         "riskLevel": risk_level(
-            document_backlog=len(pending_documents),
+            document_backlog=len(pending_documents) + len(client.get("openIssues", [])) + (2 if client.get("documentDelayTendency") == "HIGH" else 0),
             days_to_deadline=days_to_deadline,
             open_findings=len(findings),
             month=current_date.month,

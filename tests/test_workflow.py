@@ -89,5 +89,45 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(result["filingState"], "DRAFT")
 
 
+    def test_connection_gates_and_outputs(self):
+        accountants = json.loads(Path("references/profiles/tax-accountants.json").read_text(encoding="utf-8"))
+        clients = json.loads(Path("references/profiles/client-personas.json").read_text(encoding="utf-8"))
+        result = run_monthly_workflow(
+            client=clients[1],
+            tax_accountant=accountants[0],
+            period="2026-11",
+            standard_entries=[{
+                "journalEntryId": "j-map",
+                "date": "2026-11-05",
+                "counterparty": "架空仕入先",
+                "vendorDebitAccount": "仕入",
+                "vendorCreditAccount": "未払金",
+                "debitYen": 110000,
+                "creditYen": 110000,
+            }],
+            account_mappings=[
+                {"vendorAccount": "仕入", "standardAccount": "仕入高"},
+                {"vendorAccount": "未払金", "standardAccount": "買掛金"},
+            ],
+            pending_documents=[{"documentId": "doc-my", "kind": "MY_NUMBER", "ageDays": 1, "informationClass": "MY_NUMBER"}],
+            current_date=date(2026, 12, 22),
+            tax_reforms=[{
+                "reformId": "r1", "taxType": "法人税", "state": "EFFECTIVE",
+                "appliesFrom": "2026-04-01", "sourceTier": "PROFESSIONAL_MEDIA",
+                "officeChecks": {"recognized": True},
+            }],
+            audit_state="NOTICE_RECEIVED",
+            audit_next_state="SCHEDULING",
+        )
+        self.assertEqual(result["acceptedEntryIds"], ["j-map"])
+        self.assertEqual(result["subsidiaryBooks"]["買掛金"]["架空仕入先"], -110000)
+        self.assertEqual(result["blockedDocuments"][0]["error"], "AI_USE_NOT_ALLOWED")
+        self.assertEqual(result["taxReformBlockers"], ["r1"])
+        self.assertFalse(result["sendAllowed"])
+        self.assertTrue(result["auditTransitionAllowed"])
+        self.assertIn("corporateInterim", result["deadlines"])
+        self.assertTrue(result["taxReturnCheckFindings"])
+
+
 if __name__ == "__main__":
     unittest.main()

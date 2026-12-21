@@ -67,6 +67,7 @@ src/workflow.py
 src/books.py
 src/annual_calendar.py
 src/tax_reform_interface.py
+src/client_ops.py
 scripts/check.py
 scripts/monthly_check.py
 tests/__init__.py
