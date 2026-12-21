@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "annual-calendar",
+  "type": "object",
+  "required": ["month", "busyness", "events"],
+  "properties": {
+    "month": {"type": "integer", "minimum": 1, "maximum": 12},
+    "busyness": {"type": "integer", "minimum": 1, "maximum": 5},
+    "events": {"type": "array", "items": {"type": "string"}}
+  }
+}
