@@ -31,6 +31,18 @@
     },
     "entryCount": {
       "type": "integer"
+    },
+    "date": {
+      "type": "string"
+    },
+    "counterparty": {
+      "type": "string"
+    },
+    "debitAccount": {
+      "type": "string"
+    },
+    "creditAccount": {
+      "type": "string"
     }
   }
 }
