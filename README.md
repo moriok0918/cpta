@@ -33,6 +33,7 @@ references/accounting-software-interface.md
 references/workflow.md
 references/books-and-statements.md
 references/annual-calendar.md
+references/tax-reform-interface.md
 references/profiles/example-office.json
 references/profiles/tax-accountants.json
 references/profiles/client-personas.json
@@ -55,6 +56,7 @@ schemas/journal-book-entry.schema.json
 schemas/general-ledger.schema.json
 schemas/financial-statements.schema.json
 schemas/annual-calendar.schema.json
+schemas/tax-reform.schema.json
 src/__init__.py
 src/cpta_model.py
 src/monthly_check.py
@@ -64,6 +66,7 @@ src/accounting_software_interface.py
 src/workflow.py
 src/books.py
 src/annual_calendar.py
+src/tax_reform_interface.py
 scripts/check.py
 scripts/monthly_check.py
 tests/__init__.py
@@ -76,6 +79,7 @@ tests/test_accounting_software_interface.py
 tests/test_workflow.py
 tests/test_books.py
 tests/test_annual_calendar.py
+tests/test_tax_reform_interface.py
 ```
 
 ## 実行方法
@@ -98,6 +102,7 @@ python3 scripts/monthly_check.py references/profiles/monthly-check-example.json
 - エンドツーエンド接続（取り込み→月次チェック→承認ゲート→提出ゲート→証跡）
 - 帳簿と財務諸表（仕訳帳→総勘定元帳→補助簿／貸借対照表・損益計算書・キャッシュフロー計算書）
 - 年間カレンダーと期限エンジン（繁忙度、個人・法人・中間・法定調書・源泉・相続期限）
+- 税制改正インターフェース（大綱・成立・施行、情報源階層、適用判定、事務所確認状態）
 
 ## コード化していない範囲
 

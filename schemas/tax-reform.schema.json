@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tax-reform",
+  "type": "object",
+  "required": ["reformId", "taxType", "state", "sourceTier"],
+  "properties": {
+    "reformId": {"type": "string"},
+    "taxType": {"type": "string"},
+    "state": {"type": "string", "enum": ["OUTLINE", "ENACTED", "EFFECTIVE", "GUIDANCE_PUBLISHED", "SOFTWARE_UPDATED"]},
+    "sourceTier": {"type": "string", "enum": ["PRIMARY", "OFFICIAL_COMMENTARY", "PROFESSIONAL_MEDIA", "VENDOR"]},
+    "appliesFrom": {"type": "string"},
+    "targetIndustries": {"type": "array", "items": {"type": "string"}},
+    "targetFiscalYearEndMonths": {"type": "array", "items": {"type": "integer"}}
+  }
+}

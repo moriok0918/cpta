@@ -11,6 +11,7 @@ from src.cpta_model import Approval, Role, can_send_externally
 from src.monthly_check import monthly_check_findings
 from src.state_update import risk_level
 from src.tax_office_interface import can_transition
+from src.tax_reform_interface import applicable_reforms
 
 
 def standard_entries_to_monthly_check(
@@ -52,6 +53,7 @@ def run_monthly_workflow(
     current_date: date | None = None,
     ai_confidence: float = 0.9,
     opening_balances: dict[str, int] | None = None,
+    tax_reforms: list[dict] | None = None,
 ) -> dict:
     """Run import -> monthly check -> approval gate -> filing gate -> audit log."""
     balances = balances or []
@@ -125,6 +127,7 @@ def run_monthly_workflow(
         "deadline": deadline.isoformat(),
         "daysToDeadline": days_to_deadline,
         "busyness": busyness(current_date.month),
+        "taxReforms": applicable_reforms(tax_reforms or [], client=client, target_date=current_date),
         "filingState": filing_state,
         "riskLevel": risk_level(
             document_backlog=len(pending_documents),
