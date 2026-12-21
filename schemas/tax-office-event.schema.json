@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tax-office-event",
+  "type": "object",
+  "required": [
+    "eventId",
+    "clientId",
+    "eventType",
+    "occurredAt"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "eventType": {
+      "enum": [
+        "DEADLINE_APPROACHING",
+        "FILING_SUBMITTED",
+        "FILING_ACCEPTED",
+        "FILING_ERROR",
+        "CORRECTION_REQUESTED",
+        "AUDIT_NOTICE_RECEIVED",
+        "DOCUMENT_REQUEST_RECEIVED",
+        "ASSESSMENT_NOTICE_RECEIVED"
+      ]
+    },
+    "occurredAt": {
+      "type": "string"
+    }
+  }
+}
