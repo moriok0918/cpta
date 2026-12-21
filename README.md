@@ -30,6 +30,7 @@ references/state-update.md
 references/persona.md
 references/tax-office-interface.md
 references/accounting-software-interface.md
+references/workflow.md
 references/profiles/example-office.json
 references/profiles/tax-accountants.json
 references/profiles/client-personas.json
@@ -54,6 +55,7 @@ src/monthly_check.py
 src/state_update.py
 src/tax_office_interface.py
 src/accounting_software_interface.py
+src/workflow.py
 scripts/check.py
 scripts/monthly_check.py
 tests/__init__.py
@@ -63,6 +65,7 @@ tests/test_static.py
 tests/test_personas.py
 tests/test_tax_office_interface.py
 tests/test_accounting_software_interface.py
+tests/test_workflow.py
 ```
 
 ## 実行方法
@@ -82,6 +85,7 @@ python3 scripts/monthly_check.py references/profiles/monthly-check-example.json
 - 架空税理士・架空顧客ペルソナと担当関係の検証
 - 税務署インターフェース（期限・提出・通知・調査イベント）の状態遷移
 - 会計ソフトインターフェース（標準仕訳・科目マッピング・取り込み冪等性・貸借一致）
+- エンドツーエンド接続（取り込み→月次チェック→承認ゲート→提出ゲート→証跡）
 
 ## コード化していない範囲
 
