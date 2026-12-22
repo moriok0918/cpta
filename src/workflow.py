@@ -66,6 +66,7 @@ def run_monthly_workflow(
     enterprise_environment: bool = True,
     audit_state: str | None = None,
     audit_next_state: str | None = None,
+    findings_resolved: bool = False,
 ) -> dict:
     """Run import -> monthly check -> approval gate -> filing gate -> audit log."""
     balances = balances or []
@@ -129,8 +130,28 @@ def run_monthly_workflow(
         reform_id for reform_id in reform_result["applicableReformIds"]
         if office_readiness(reform_by_id[reform_id]) != "READY" or not source_is_decision_grade(reform_by_id[reform_id])
     ]
-    if reform_blockers or blocked_documents:
-        requires_review = True
+    tax_return_findings = tax_return_check(
+        statements=statements,
+        book_errors=book_errors,
+        import_errors=import_errors,
+        reform_blockers=reform_blockers,
+    )
+    gate_blockers = []
+    if ai_confidence < approval_threshold:
+        gate_blockers.append("LOW_AI_CONFIDENCE")
+    if blocked_documents:
+        gate_blockers.append("AI_USE_NOT_ALLOWED")
+    if reform_blockers:
+        gate_blockers.append("TAX_REFORM_NOT_READY")
+    if findings and not findings_resolved:
+        gate_blockers.append("MONTHLY_CHECK_FINDINGS")
+    if import_errors:
+        gate_blockers.append("IMPORT_ERRORS")
+    if book_errors:
+        gate_blockers.append("BOOK_ERRORS")
+    if tax_return_findings:
+        gate_blockers.append("TAX_RETURN_CHECK_FINDINGS")
+    requires_review = bool(gate_blockers)
     send_allowed = can_send_externally(approval) and not requires_review
     period_year, period_month = map(int, period.split("-"))
     current_date = current_date or date(period_year, period_month, 1)
@@ -153,6 +174,7 @@ def run_monthly_workflow(
         "approvalThreshold": approval_threshold,
         "aiConfidence": ai_confidence,
         "requiresReview": requires_review,
+        "gateBlockers": gate_blockers,
         "sendAllowed": send_allowed,
         "generalLedger": ledger,
         "financialStatements": statements,
@@ -185,12 +207,7 @@ def run_monthly_workflow(
             "journalQuirks": client.get("journalQuirks", []),
         },
         "documentRequestDraft": document_request_draft(client, findings, pending_documents),
-        "taxReturnCheckFindings": tax_return_check(
-            statements=statements,
-            book_errors=book_errors,
-            import_errors=import_errors,
-            reform_blockers=reform_blockers,
-        ),
+        "taxReturnCheckFindings": tax_return_findings,
         "filingState": filing_state,
         "riskLevel": risk_level(
             document_backlog=len(pending_documents) + len(client.get("openIssues", [])) + (2 if client.get("documentDelayTendency") == "HIGH" else 0),

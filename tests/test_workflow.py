@@ -43,8 +43,9 @@ class WorkflowTest(unittest.TestCase):
             ai_confidence=0.9,
         )
         self.assertEqual(result["acceptedEntryIds"], ["j1", "j2"])
-        self.assertTrue(result["sendAllowed"])
-        self.assertEqual(result["filingState"], "SUBMITTED")
+        self.assertFalse(result["sendAllowed"])
+        self.assertEqual(result["filingState"], "DRAFT")
+        self.assertIn("MONTHLY_CHECK_FINDINGS", result["gateBlockers"])
         self.assertEqual(result["approvalThreshold"], 0.85)
         self.assertTrue(result["findings"])
         self.assertEqual(len(result["auditLog"]), 3)
@@ -52,7 +53,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertTrue(result["financialStatements"]["balanceSheet"]["balanced"])
         self.assertEqual(result["deadline"], "2027-03-01")
         self.assertEqual(result["busyness"], 3)
-        self.assertFalse(result["requiresReview"])
+        self.assertTrue(result["requiresReview"])
 
     def test_rejected_approval_blocks_filing(self):
         accountants = json.loads(Path("references/profiles/tax-accountants.json").read_text(encoding="utf-8"))
@@ -127,6 +128,23 @@ class WorkflowTest(unittest.TestCase):
         self.assertTrue(result["auditTransitionAllowed"])
         self.assertIn("corporateInterim", result["deadlines"])
         self.assertTrue(result["taxReturnCheckFindings"])
+
+
+    def test_clean_workflow_can_submit(self):
+        accountants = json.loads(Path("references/profiles/tax-accountants.json").read_text(encoding="utf-8"))
+        clients = json.loads(Path("references/profiles/client-personas.json").read_text(encoding="utf-8"))
+        result = run_monthly_workflow(
+            client=clients[0],
+            tax_accountant=accountants[0],
+            period="2026-11",
+            standard_entries=[],
+            pending_documents=[],
+            current_date=date(2026, 12, 22),
+            ai_confidence=0.9,
+        )
+        self.assertEqual(result["gateBlockers"], [])
+        self.assertTrue(result["sendAllowed"])
+        self.assertEqual(result["filingState"], "SUBMITTED")
 
 
 if __name__ == "__main__":
